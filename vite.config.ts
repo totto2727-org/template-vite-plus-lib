@@ -1,13 +1,9 @@
-// oxlint-disable-next-line rules/no-node-imports -- Vite+ loads this configuration in Node.js.
-import { URL } from 'node:url'
-
 import { generateIgnorePatterns } from '@totto2727/gitignore-patterns'
 import libraryPreset from '@totto2727/oxlint/preset/library'
 import { defineConfig } from 'vite-plus'
 
-const ignorePatterns = await generateIgnorePatterns(new URL('.', import.meta.url))
+const ignorePatterns = await generateIgnorePatterns(import.meta.dirname)
 
-// oxlint-disable-next-line import/no-default-export -- Vite+ loads the module default.
 export default defineConfig({
   fmt: {
     arrowParens: 'always',
@@ -28,6 +24,10 @@ export default defineConfig({
     ...libraryPreset,
     ignorePatterns,
     options: { ...libraryPreset.options, typeCheck: true },
+    overrides: [
+      ...(libraryPreset.overrides ?? []),
+      { files: ['./vite.config.ts'], rules: { 'import/no-default-export': 'off' } },
+    ],
   },
   pack: { clean: true, dts: true, entry: { index: 'src/greet.ts' }, format: ['esm'], platform: 'neutral' },
   run: {
